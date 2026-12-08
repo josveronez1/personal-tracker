@@ -1,0 +1,16 @@
+.filters .grow { flex: 1; }
+table { width: 100%; border-collapse: collapse; }
+th, td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+th { font-size: 12px; color: var(--muted); font-weight: 600; }
+td.time, td.count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.text { white-space: pre-wrap; word-break: break-word; }
+.type { font-size: 12px; border-radius: 999px; padding: 1px 8px; border: 1px solid var(--border); }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Personal Tracker</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+  <main class="page stack">
+    <header class="row spread">
+      <h1 data-i18n="reportTitle"></h1>
+      <div class="row">
+        <label class="row">
+          <span data-i18n="filterDay"></span>
+          <select id="day"></select>
+        </label>
+        <button id="export" data-i18n="exportMarkdown"></button>
+      </div>
+    </header>
+
+    <p id="host-status" class="card small" aria-live="polite"></p>
+
+    <section id="saved-report" class="card stack" hidden>
+      <div class="row spread">
+        <h2 data-i18n="savedReport"></h2>
+        <span id="saved-meta" class="muted small"></span>
+      </div>
+      <article id="report-body" class="report"></article>
+    </section>
+
+    <section class="stack" aria-labelledby="review-title">
+      <h2 id="review-title" data-i18n="reviewTitle"></h2>
+      <p class="notice" data-i18n="anthropicNotice"></p>
+
+      <div class="row">
+        <button id="select-all" type="button" data-i18n="selectAll"></button>
+        <button id="select-none" type="button" data-i18n="selectNone"></button>
+        <span id="selected-count" class="muted" aria-live="polite"></span>
+      </div>
+      <ul id="review-list" class="review-list"></ul>
+      <p id="review-empty" class="muted" hidden data-i18n="emptyDay"></p>
+
+      <details>
+        <summary data-i18n="showExactInput"></summary>
+        <pre id="exact-input" class="exact"></pre>
+      </details>
+
+      <label class="row">
+        <span data-i18n="reportLanguage"></span>
+        <select id="report-language">
+          <option value="auto" data-i18n="langAuto"></option>
+          <option value="pt-BR">Português (Brasil)</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <label class="row consent">
+        <input id="consent" type="checkbox">
+        <span id="consent-text"></span>
+      </label>
+      <div class="row">
+        <button id="generate" class="primary" disabled data-i18n="generate"></button>
+        <span id="gen-status" aria-live="polite"></span>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="report.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "description": "__MSG_extDescription__",
+  "version": "0.1.0",
+  "default_locale": "pt_BR",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAr9LNm4LPo0gzB0RAFO1mSYtunYmZDpvTPLtxfxtXMPMGiJJdUoAtAxu/fPAq6gEb6xEWDV0w5q4V2EHTsPybfrRlw1OZPo3X5dHoRzBt5J5VWQOD72b/g7MMC1L9CUp817PgBzRARWjkO42gcfyYcabZUy3G3YYrbC1IqAMeGDv782klW2rEaaeTEqxT1V6BWxM0ONg/YYFsarQT50nARdMEEmm/P2Lt7eC9wB2Ynonf8yCTwvTiMBjnp1hJ/x3ULjFzwxpHQ9kwh6qETTrXG368RibfBul4jT4lG/MubfJY3zD90BcQcuieHJSkh7f4m1+LRI8/j/CzUZSGmntBEQIDAQAB",
+  "incognito": "not_allowed",
+  "permissions": ["storage", "alarms", "notifications", "nativeMessaging"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "__MSG_extName__"
+  },
+  "options_page": "pages/options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.google.com/search*",
+        "https://www.google.com.br/search*",
+        "https://www.youtube.com/*",
+        "https://m.youtube.com/*"
+      ],
+      "js": ["content/search.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://claude.ai/*",
+        "https://chatgpt.com/*",
+        "https://gemini.google.com/*"
+      ],
+      "js": ["sites/selectors.js", "content/prompts.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

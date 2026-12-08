@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Personal Tracker</title>
+  <link rel="stylesheet" href="common.css">
+</head>
+<body>
+  <main class="page stack">
+    <h1 data-i18n="optionsTitle"></h1>
+
+    <form id="form-options" class="card stack">
+      <label class="stack">
+        <span data-i18n="retentionLabel"></span>
+        <span class="row">
+          <input id="retention" type="number" min="1" max="3650" step="1" required style="width: 100px">
+          <span data-i18n="days"></span>
+        </span>
+        <span class="muted small" data-i18n="retentionHelp"></span>
+      </label>
+      <fieldset class="stack plain">
+        <legend><strong data-i18n="reminderTitle"></strong></legend>
+        <label class="row">
+          <input id="reminder-enabled" type="checkbox">
+          <span data-i18n="reminderEnabled"></span>
+        </label>
+        <label class="row">
+          <span data-i18n="reminderTime"></span>
+          <input id="reminder-time" type="time" required>
+        </label>
+      </fieldset>
+      <label class="row">
+        <span data-i18n="reportLanguage"></span>
+        <select id="report-language">
+          <option value="auto" data-i18n="langAuto"></option>
+          <option value="pt-BR">Português (Brasil)</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <div class="row">
+        <button type="submit" class="primary" data-i18n="save"></button>
+        <span id="saved" class="muted" aria-live="polite"></span>
+      </div>
+    </form>
+
+    <section class="card stack">
+      <h2 data-i18n="privacyTitle"></h2>
+      <p data-i18n="privacyLocal"></p>
+      <p data-i18n="privacyMask"></p>
+      <p data-i18n="privacyTelemetry"></p>
+    </section>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

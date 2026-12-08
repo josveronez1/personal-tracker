@@ -1,0 +1,299 @@
+{
+  "extName": {
+    "message": "Personal Tracker"
+  },
+  "extDescription": {
+    "message": "Locally records your searches and AI prompts and generates a daily insight report."
+  },
+  "statusActive": {
+    "message": "Active"
+  },
+  "statusPaused": {
+    "message": "Paused"
+  },
+  "pause": {
+    "message": "Pause capture"
+  },
+  "resume": {
+    "message": "Resume capture"
+  },
+  "todayTitle": {
+    "message": "Today"
+  },
+  "searches": {
+    "message": "searches"
+  },
+  "prompts": {
+    "message": "prompts"
+  },
+  "ignoredTerms": {
+    "message": "Ignored terms"
+  },
+  "ignoredTermsPlaceholder": {
+    "message": "e.g. bank, doctor"
+  },
+  "ignoredSites": {
+    "message": "Ignored sites"
+  },
+  "ignoredSitesPlaceholder": {
+    "message": "e.g. youtube.com"
+  },
+  "add": {
+    "message": "Add"
+  },
+  "removeItem": {
+    "message": "Remove $1"
+  },
+  "openRecords": {
+    "message": "View records"
+  },
+  "openOptions": {
+    "message": "Options"
+  },
+  "localOnly": {
+    "message": "Data stays in this browser only. No telemetry."
+  },
+  "recordsTitle": {
+    "message": "Records"
+  },
+  "recordsIntro": {
+    "message": "Everything captured, with sensitive data already masked. You can delete any item."
+  },
+  "filterDay": {
+    "message": "Day"
+  },
+  "filterType": {
+    "message": "Type"
+  },
+  "filterText": {
+    "message": "Filter text"
+  },
+  "typeAll": {
+    "message": "All"
+  },
+  "typeSearch": {
+    "message": "Search"
+  },
+  "typePrompt": {
+    "message": "Prompt"
+  },
+  "today": {
+    "message": "today"
+  },
+  "colTime": {
+    "message": "Time"
+  },
+  "colType": {
+    "message": "Type"
+  },
+  "colSite": {
+    "message": "Site"
+  },
+  "colText": {
+    "message": "Text"
+  },
+  "colCount": {
+    "message": "Times"
+  },
+  "colActions": {
+    "message": "Actions"
+  },
+  "delete": {
+    "message": "Delete"
+  },
+  "deleteRecord": {
+    "message": "Delete this record"
+  },
+  "deleteDay": {
+    "message": "Delete this day"
+  },
+  "deleteAll": {
+    "message": "Delete everything"
+  },
+  "confirmDeleteDay": {
+    "message": "Delete all records from $1? This cannot be undone."
+  },
+  "confirmDeleteAll": {
+    "message": "Delete ALL records? This cannot be undone."
+  },
+  "recordsSummary": {
+    "message": "Showing $1 of $2 records."
+  },
+  "emptyDay": {
+    "message": "No records on this day."
+  },
+  "optionsTitle": {
+    "message": "Options"
+  },
+  "retentionLabel": {
+    "message": "Delete records older than"
+  },
+  "retentionHelp": {
+    "message": "Older records are deleted automatically."
+  },
+  "days": {
+    "message": "days"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "saved": {
+    "message": "Saved."
+  },
+  "privacyTitle": {
+    "message": "Privacy"
+  },
+  "privacyLocal": {
+    "message": "Records live only in this browser's IndexedDB. The extension sends nothing to any server."
+  },
+  "privacyMask": {
+    "message": "Passwords, API keys, tokens, CPF, CNPJ, emails and card numbers are masked before being stored."
+  },
+  "privacyTelemetry": {
+    "message": "No telemetry or usage analytics. Capture does not run in incognito tabs."
+  },
+  "openReport": {
+    "message": "Daily report"
+  },
+  "reportTitle": {
+    "message": "Daily report"
+  },
+  "exportMarkdown": {
+    "message": "Export as Markdown"
+  },
+  "savedReport": {
+    "message": "Report"
+  },
+  "savedAt": {
+    "message": "Generated $1 · saved to $2"
+  },
+  "generatedAt": {
+    "message": "Generated $1"
+  },
+  "reviewTitle": {
+    "message": "Review what will be sent"
+  },
+  "anthropicNotice": {
+    "message": "When you generate the report, the records checked below are sent to Anthropic (the company behind Claude) through the Claude Code installed on your computer, using your account. Nothing is sent before you click Generate. Uncheck anything you do not want to send."
+  },
+  "selectAll": {
+    "message": "Check all"
+  },
+  "selectNone": {
+    "message": "Uncheck all"
+  },
+  "selectedCount": {
+    "message": "$1 of $2 checked"
+  },
+  "showExactInput": {
+    "message": "See the exact text that will be sent"
+  },
+  "consentLabel": {
+    "message": "I understand these $1 records will be sent to Anthropic to generate the report."
+  },
+  "generate": {
+    "message": "Generate report"
+  },
+  "hostReady": {
+    "message": "Claude Code connected. Reports are saved to: $1"
+  },
+  "hostNoClaude": {
+    "message": "The connector is installed, but Claude Code was not found. Run the installer again (see the README)."
+  },
+  "hostNotInstalled": {
+    "message": "The Claude Code connector is not installed. Run \"node installer/install.js\" in the project folder (see the README). Without it you can still export the day as Markdown."
+  },
+  "hostError": {
+    "message": "Could not talk to the connector: $1"
+  },
+  "statusStarting": {
+    "message": "Starting…"
+  },
+  "statusRunning": {
+    "message": "Claude is analyzing the day. This can take a minute or two; keep this tab open."
+  },
+  "statusSaving": {
+    "message": "Saving the report…"
+  },
+  "statusDone": {
+    "message": "Report generated."
+  },
+  "statusDoneNotSaved": {
+    "message": "Report generated, but the file could not be saved: $1"
+  },
+  "error_generic": {
+    "message": "Failed to generate the report ($1)."
+  },
+  "error_not_installed": {
+    "message": "The connector is not installed. Run the installer (see the README)."
+  },
+  "error_forbidden": {
+    "message": "Chrome refused the connector: the extension ID does not match the installed one. Run the installer again."
+  },
+  "error_host_crashed": {
+    "message": "The connector exited with an error. Check that Node is still at the path saved by the installer."
+  },
+  "error_host_closed": {
+    "message": "The connector closed without answering."
+  },
+  "error_claude_not_found": {
+    "message": "Claude Code was not found at the path saved by the installer. Run the installer again."
+  },
+  "error_claude_spawn_failed": {
+    "message": "Could not start Claude Code."
+  },
+  "error_claude_failed": {
+    "message": "Claude Code returned an error. If it is about login, run \"claude\" in a terminal and sign in."
+  },
+  "error_empty_output": {
+    "message": "Claude Code returned no text."
+  },
+  "error_timeout": {
+    "message": "Claude Code took too long and was stopped."
+  },
+  "error_input_too_large": {
+    "message": "Too many records to send at once. Uncheck some."
+  },
+  "error_bad_request": {
+    "message": "Invalid request."
+  },
+  "exportTitle": {
+    "message": "Records for"
+  },
+  "exportSearches": {
+    "message": "Searches"
+  },
+  "exportPrompts": {
+    "message": "Prompts"
+  },
+  "exportNone": {
+    "message": "No records."
+  },
+  "exportNote": {
+    "message": "Sensitive data already masked. Exported by Personal Tracker."
+  },
+  "reminderTitle": {
+    "message": "Daily reminder"
+  },
+  "reminderEnabled": {
+    "message": "Remind me to generate the report"
+  },
+  "reminderTime": {
+    "message": "Time"
+  },
+  "notifTitle": {
+    "message": "Time for your daily report"
+  },
+  "notifBody": {
+    "message": "You have $1 records today. Click to review and generate the report."
+  },
+  "hostTitle": {
+    "message": "Claude Code connector"
+  },
+  "reportLanguage": {
+    "message": "Report language"
+  },
+  "langAuto": {
+    "message": "Automatic (browser language)"
+  }
+}

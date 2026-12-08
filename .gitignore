@@ -1,0 +1,18 @@
+# Chave privada da extensão (nunca versionar)
+keys/
+*.pem
+
+# Arquivos com caminhos da máquina local (o instalador grava fora do repositório;
+# estas linhas evitam versioná-los por engano)
+host/config.json
+host/run-host.sh
+host/run-host.bat
+host/*.host.json
+
+# Node / sistema
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+*.zip
+*.crx

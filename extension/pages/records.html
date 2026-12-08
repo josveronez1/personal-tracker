@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Personal Tracker</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="records.css">
+</head>
+<body>
+  <main class="page stack">
+    <header class="stack">
+      <h1 data-i18n="recordsTitle"></h1>
+      <p class="muted" data-i18n="recordsIntro"></p>
+    </header>
+
+    <section class="row filters" aria-label="Filtros">
+      <label class="row">
+        <span data-i18n="filterDay"></span>
+        <select id="filter-day"></select>
+      </label>
+      <label class="row">
+        <span data-i18n="filterType"></span>
+        <select id="filter-type">
+          <option value="" data-i18n="typeAll"></option>
+          <option value="search" data-i18n="typeSearch"></option>
+          <option value="prompt" data-i18n="typePrompt"></option>
+        </select>
+      </label>
+      <input id="filter-text" type="search" data-i18n-placeholder="filterText">
+      <span class="grow"></span>
+      <button id="delete-day" class="danger" data-i18n="deleteDay"></button>
+      <button id="delete-all" class="danger" data-i18n="deleteAll"></button>
+    </section>
+
+    <p id="summary" class="muted" aria-live="polite"></p>
+
+    <table>
+      <thead>
+        <tr>
+          <th data-i18n="colTime"></th>
+          <th data-i18n="colType"></th>
+          <th data-i18n="colSite"></th>
+          <th data-i18n="colText"></th>
+          <th data-i18n="colCount"></th>
+          <th><span class="visually-hidden" data-i18n="colActions"></span></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="empty" class="muted" hidden data-i18n="emptyDay"></p>
+  </main>
+  <script type="module" src="records.js"></script>
+</body>
+</html>

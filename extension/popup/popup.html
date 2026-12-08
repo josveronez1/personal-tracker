@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Personal Tracker</title>
+  <link rel="stylesheet" href="../pages/common.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="stack">
+    <header class="row spread">
+      <h1 data-i18n="extName"></h1>
+      <span id="status" class="badge"></span>
+    </header>
+
+    <button id="toggle-pause" class="primary"></button>
+
+    <section class="card" aria-labelledby="today-title">
+      <h2 id="today-title" data-i18n="todayTitle"></h2>
+      <div class="counters">
+        <div><strong id="count-search">0</strong><span class="muted" data-i18n="searches"></span></div>
+        <div><strong id="count-prompt">0</strong><span class="muted" data-i18n="prompts"></span></div>
+      </div>
+    </section>
+
+    <section class="stack" aria-labelledby="ignored-terms-title">
+      <h2 id="ignored-terms-title" data-i18n="ignoredTerms"></h2>
+      <form id="form-term" class="row">
+        <input id="input-term" type="text" data-i18n-placeholder="ignoredTermsPlaceholder" maxlength="200">
+        <button type="submit" data-i18n="add"></button>
+      </form>
+      <ul id="list-terms" class="chips"></ul>
+    </section>
+
+    <section class="stack" aria-labelledby="ignored-sites-title">
+      <h2 id="ignored-sites-title" data-i18n="ignoredSites"></h2>
+      <form id="form-site" class="row">
+        <input id="input-site" type="text" data-i18n-placeholder="ignoredSitesPlaceholder" maxlength="200">
+        <button type="submit" data-i18n="add"></button>
+      </form>
+      <ul id="list-sites" class="chips"></ul>
+    </section>
+
+    <nav class="row">
+      <button id="open-report" data-i18n="openReport"></button>
+      <button id="open-records" data-i18n="openRecords"></button>
+      <button id="open-options" data-i18n="openOptions"></button>
+    </nav>
+    <p class="muted small" data-i18n="localOnly"></p>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

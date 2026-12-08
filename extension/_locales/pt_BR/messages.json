@@ -1,0 +1,299 @@
+{
+  "extName": {
+    "message": "Personal Tracker"
+  },
+  "extDescription": {
+    "message": "Registra localmente suas pesquisas e prompts para IAs e gera um relatório diário com insights."
+  },
+  "statusActive": {
+    "message": "Ativo"
+  },
+  "statusPaused": {
+    "message": "Pausado"
+  },
+  "pause": {
+    "message": "Pausar captura"
+  },
+  "resume": {
+    "message": "Retomar captura"
+  },
+  "todayTitle": {
+    "message": "Hoje"
+  },
+  "searches": {
+    "message": "pesquisas"
+  },
+  "prompts": {
+    "message": "prompts"
+  },
+  "ignoredTerms": {
+    "message": "Termos ignorados"
+  },
+  "ignoredTermsPlaceholder": {
+    "message": "Ex.: banco, médico"
+  },
+  "ignoredSites": {
+    "message": "Sites ignorados"
+  },
+  "ignoredSitesPlaceholder": {
+    "message": "Ex.: youtube.com"
+  },
+  "add": {
+    "message": "Adicionar"
+  },
+  "removeItem": {
+    "message": "Remover $1"
+  },
+  "openRecords": {
+    "message": "Ver registros"
+  },
+  "openOptions": {
+    "message": "Opções"
+  },
+  "localOnly": {
+    "message": "Os dados ficam só neste navegador. Sem telemetria."
+  },
+  "recordsTitle": {
+    "message": "Registros"
+  },
+  "recordsIntro": {
+    "message": "Tudo o que foi capturado, já com dados sensíveis mascarados. Você pode apagar qualquer item."
+  },
+  "filterDay": {
+    "message": "Dia"
+  },
+  "filterType": {
+    "message": "Tipo"
+  },
+  "filterText": {
+    "message": "Filtrar texto"
+  },
+  "typeAll": {
+    "message": "Todos"
+  },
+  "typeSearch": {
+    "message": "Pesquisa"
+  },
+  "typePrompt": {
+    "message": "Prompt"
+  },
+  "today": {
+    "message": "hoje"
+  },
+  "colTime": {
+    "message": "Hora"
+  },
+  "colType": {
+    "message": "Tipo"
+  },
+  "colSite": {
+    "message": "Site"
+  },
+  "colText": {
+    "message": "Texto"
+  },
+  "colCount": {
+    "message": "Vezes"
+  },
+  "colActions": {
+    "message": "Ações"
+  },
+  "delete": {
+    "message": "Apagar"
+  },
+  "deleteRecord": {
+    "message": "Apagar este registro"
+  },
+  "deleteDay": {
+    "message": "Apagar este dia"
+  },
+  "deleteAll": {
+    "message": "Apagar tudo"
+  },
+  "confirmDeleteDay": {
+    "message": "Apagar todos os registros de $1? Não dá para desfazer."
+  },
+  "confirmDeleteAll": {
+    "message": "Apagar TODOS os registros? Não dá para desfazer."
+  },
+  "recordsSummary": {
+    "message": "Mostrando $1 de $2 registros."
+  },
+  "emptyDay": {
+    "message": "Nenhum registro neste dia."
+  },
+  "optionsTitle": {
+    "message": "Opções"
+  },
+  "retentionLabel": {
+    "message": "Apagar registros com mais de"
+  },
+  "retentionHelp": {
+    "message": "Registros mais antigos que isso são apagados automaticamente."
+  },
+  "days": {
+    "message": "dias"
+  },
+  "save": {
+    "message": "Salvar"
+  },
+  "saved": {
+    "message": "Salvo."
+  },
+  "privacyTitle": {
+    "message": "Privacidade"
+  },
+  "privacyLocal": {
+    "message": "Os registros ficam só no IndexedDB deste navegador. Nada é enviado para servidores pela extensão."
+  },
+  "privacyMask": {
+    "message": "Senhas, chaves de API, tokens, CPF, CNPJ, e-mails e cartões são mascarados antes de serem gravados."
+  },
+  "privacyTelemetry": {
+    "message": "Não há telemetria nem análise de uso. A captura não funciona em abas anônimas."
+  },
+  "openReport": {
+    "message": "Relatório do dia"
+  },
+  "reportTitle": {
+    "message": "Relatório do dia"
+  },
+  "exportMarkdown": {
+    "message": "Exportar em Markdown"
+  },
+  "savedReport": {
+    "message": "Relatório"
+  },
+  "savedAt": {
+    "message": "Gerado em $1 · salvo em $2"
+  },
+  "generatedAt": {
+    "message": "Gerado em $1"
+  },
+  "reviewTitle": {
+    "message": "Revise o que será enviado"
+  },
+  "anthropicNotice": {
+    "message": "Ao gerar o relatório, os registros marcados abaixo são enviados para a Anthropic (a empresa do Claude) pelo Claude Code instalado no seu computador, usando a sua conta. Nada é enviado antes de você clicar em Gerar. Desmarque o que não quiser enviar."
+  },
+  "selectAll": {
+    "message": "Marcar todos"
+  },
+  "selectNone": {
+    "message": "Desmarcar todos"
+  },
+  "selectedCount": {
+    "message": "$1 de $2 marcados"
+  },
+  "showExactInput": {
+    "message": "Ver o texto exato que será enviado"
+  },
+  "consentLabel": {
+    "message": "Entendi que estes $1 registros serão enviados para a Anthropic para gerar o relatório."
+  },
+  "generate": {
+    "message": "Gerar relatório"
+  },
+  "hostReady": {
+    "message": "Claude Code conectado. Os relatórios são salvos em: $1"
+  },
+  "hostNoClaude": {
+    "message": "O conector está instalado, mas o Claude Code não foi encontrado. Rode de novo o instalador (veja o README)."
+  },
+  "hostNotInstalled": {
+    "message": "O conector com o Claude Code não está instalado. Rode \"node installer/install.js\" na pasta do projeto (veja o README). Sem ele, você ainda pode exportar o dia em Markdown."
+  },
+  "hostError": {
+    "message": "Não foi possível falar com o conector: $1"
+  },
+  "statusStarting": {
+    "message": "Iniciando…"
+  },
+  "statusRunning": {
+    "message": "O Claude está analisando o dia. Pode levar um ou dois minutos; mantenha esta aba aberta."
+  },
+  "statusSaving": {
+    "message": "Salvando o relatório…"
+  },
+  "statusDone": {
+    "message": "Relatório gerado."
+  },
+  "statusDoneNotSaved": {
+    "message": "Relatório gerado, mas não foi possível salvar o arquivo: $1"
+  },
+  "error_generic": {
+    "message": "Falha ao gerar o relatório ($1)."
+  },
+  "error_not_installed": {
+    "message": "O conector não está instalado. Rode o instalador (veja o README)."
+  },
+  "error_forbidden": {
+    "message": "O Chrome recusou o conector: o ID da extensão não confere com o instalado. Rode o instalador de novo."
+  },
+  "error_host_crashed": {
+    "message": "O conector fechou com erro. Confira se o Node ainda está no caminho salvo pelo instalador."
+  },
+  "error_host_closed": {
+    "message": "O conector fechou sem responder."
+  },
+  "error_claude_not_found": {
+    "message": "Claude Code não encontrado no caminho salvo pelo instalador. Rode o instalador de novo."
+  },
+  "error_claude_spawn_failed": {
+    "message": "Não foi possível iniciar o Claude Code."
+  },
+  "error_claude_failed": {
+    "message": "O Claude Code retornou erro. Se for login, rode \"claude\" no terminal e entre na sua conta."
+  },
+  "error_empty_output": {
+    "message": "O Claude Code não devolveu nenhum texto."
+  },
+  "error_timeout": {
+    "message": "O Claude Code demorou demais e foi interrompido."
+  },
+  "error_input_too_large": {
+    "message": "Há registros demais para enviar de uma vez. Desmarque alguns."
+  },
+  "error_bad_request": {
+    "message": "Pedido inválido."
+  },
+  "exportTitle": {
+    "message": "Registros de"
+  },
+  "exportSearches": {
+    "message": "Pesquisas"
+  },
+  "exportPrompts": {
+    "message": "Prompts"
+  },
+  "exportNone": {
+    "message": "Nenhum registro."
+  },
+  "exportNote": {
+    "message": "Dados sensíveis já mascarados. Exportado pelo Personal Tracker."
+  },
+  "reminderTitle": {
+    "message": "Lembrete diário"
+  },
+  "reminderEnabled": {
+    "message": "Me lembrar de gerar o relatório"
+  },
+  "reminderTime": {
+    "message": "Horário"
+  },
+  "notifTitle": {
+    "message": "Hora do relatório do dia"
+  },
+  "notifBody": {
+    "message": "Você tem $1 registros hoje. Clique para revisar e gerar o relatório."
+  },
+  "hostTitle": {
+    "message": "Conector com o Claude Code"
+  },
+  "reportLanguage": {
+    "message": "Idioma do relatório"
+  },
+  "langAuto": {
+    "message": "Automático (idioma do navegador)"
+  }
+}
