@@ -53,7 +53,7 @@ Without Node or Claude Code, capture still works and you can export the day as M
 1. Get the project:
 
    ```bash
-   git clone https://github.com/<your-user>/personal-tracker.git
+   git clone https://github.com/josveronez1/personal-tracker.git
    cd personal-tracker
    ```
 

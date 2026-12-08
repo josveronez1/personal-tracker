@@ -53,7 +53,7 @@ Sem Node ou Claude Code, a captura funciona normalmente e você pode exportar o 
 1. Baixe o projeto:
 
    ```bash
-   git clone https://github.com/<seu-usuario>/personal-tracker.git
+   git clone https://github.com/josveronez1/personal-tracker.git
    cd personal-tracker
    ```
 
