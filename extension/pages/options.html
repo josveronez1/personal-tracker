@@ -9,6 +9,21 @@
   <main class="page stack">
     <h1 data-i18n="optionsTitle"></h1>
 
+    <section class="card stack" aria-labelledby="capture-title">
+      <h2 id="capture-title" data-i18n="captureTitle"></h2>
+      <p class="muted small" data-i18n="captureAlways"></p>
+      <label class="row">
+        <input id="track-videos" type="checkbox">
+        <span data-i18n="trackVideos"></span>
+      </label>
+      <label class="row">
+        <input id="track-visits" type="checkbox">
+        <span data-i18n="trackVisits"></span>
+      </label>
+      <p class="muted small" data-i18n="trackVisitsHelp"></p>
+      <span id="capture-saved" class="muted" aria-live="polite"></span>
+    </section>
+
     <form id="form-options" class="card stack">
       <label class="stack">
         <span data-i18n="retentionLabel"></span>

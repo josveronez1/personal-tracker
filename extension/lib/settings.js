@@ -7,7 +7,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   retentionDays: 30,
   reminderEnabled: true,
   reminderTime: '21:00',
-  reportLanguage: 'auto' // 'auto' (idioma do navegador), 'pt-BR' ou 'en'
+  reportLanguage: 'auto', // 'auto' (idioma do navegador), 'pt-BR' ou 'en'
+  trackVideos: true, // vídeos abertos no YouTube
+  trackVisits: false // páginas visitadas em qualquer site (exige a permissão "tabs")
 });
 
 export const RETENTION_MIN = 1;

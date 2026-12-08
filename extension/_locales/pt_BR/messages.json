@@ -3,7 +3,7 @@
     "message": "Personal Tracker"
   },
   "extDescription": {
-    "message": "Registra localmente suas pesquisas e prompts para IAs e gera um relatório diário com insights."
+    "message": "Registra localmente suas pesquisas, prompts para IAs, vídeos e (se você ligar) sites visitados, e gera um relatório diário com insights."
   },
   "statusActive": {
     "message": "Ativo"
@@ -147,7 +147,7 @@
     "message": "Os registros ficam só no IndexedDB deste navegador. Nada é enviado para servidores pela extensão."
   },
   "privacyMask": {
-    "message": "Senhas, chaves de API, tokens, CPF, CNPJ, e-mails e cartões são mascarados antes de serem gravados."
+    "message": "Senhas, chaves de API, tokens, CPF, CNPJ, e-mails e cartões são mascarados antes de serem gravados. Dos endereços visitados, só domínio e caminho são guardados."
   },
   "privacyTelemetry": {
     "message": "Não há telemetria nem análise de uso. A captura não funciona em abas anônimas."
@@ -295,5 +295,38 @@
   },
   "langAuto": {
     "message": "Automático (idioma do navegador)"
+  },
+  "captureTitle": {
+    "message": "O que registrar"
+  },
+  "captureAlways": {
+    "message": "Pesquisas no Google e no YouTube e prompts enviados ao Claude, ChatGPT e Gemini são sempre registrados (use Pausar no ícone da extensão para parar)."
+  },
+  "trackVideos": {
+    "message": "Vídeos abertos no YouTube (título e link)"
+  },
+  "trackVisits": {
+    "message": "Sites visitados (título da página, domínio e caminho)"
+  },
+  "trackVisitsHelp": {
+    "message": "Ao ligar, o Chrome pede a permissão de ler o histórico de navegação. Endereços são gravados sem a parte depois de \"?\" e \"#\", onde costumam ficar tokens e dados pessoais. Abas anônimas, páginas locais e os sites ignorados ficam de fora. Ao desligar, a permissão é devolvida."
+  },
+  "typeVideo": {
+    "message": "Vídeo"
+  },
+  "typeVisit": {
+    "message": "Site"
+  },
+  "videos": {
+    "message": "vídeos"
+  },
+  "visits": {
+    "message": "sites"
+  },
+  "exportVideos": {
+    "message": "Vídeos"
+  },
+  "exportVisits": {
+    "message": "Sites visitados"
   }
 }

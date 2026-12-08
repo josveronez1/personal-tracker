@@ -11,6 +11,10 @@ import {
   isIgnored,
   parseSearchUrl,
   buildRecord,
+  parseVideoUrl,
+  cleanVideoTitle,
+  cleanVisitUrl,
+  visitTitle,
   MAX_TEXT_LENGTH
 } from '../extension/lib/records.js';
 
@@ -126,7 +130,15 @@ test('manifest cobre todos os sites configurados, e só eles', async () => {
   // selectors.js precisa ser carregado antes do script que o usa
   assert.deepEqual(prompts.js, ['sites/selectors.js', 'content/prompts.js']);
 
+  for (const host of SITES.videos.flatMap((s) => s.hosts)) {
+    assert.ok(search.matches.includes(`https://${host}/*`), `falta ${host} (vídeos)`);
+  }
+
   assert.equal(manifest.incognito, 'not_allowed');
+  // Sites visitados: a permissão "tabs" é opcional, pedida só quando o usuário liga a opção.
+  assert.ok(!manifest.permissions.includes('tabs'));
+  assert.deepEqual(manifest.optional_permissions, ['tabs']);
+  assert.ok(!manifest.host_permissions, 'sem permissões de host');
   assert.ok(!manifest.content_scripts.some((cs) => cs.all_frames), 'não injetar em iframes');
 });
 
@@ -151,4 +163,109 @@ test('as duas traduções têm as mesmas chaves', async () => {
   const load = async (lang) =>
     Object.keys(JSON.parse(await readFile(new URL(`../extension/_locales/${lang}/messages.json`, import.meta.url))));
   assert.deepEqual((await load('pt_BR')).sort(), (await load('en')).sort());
+});
+
+// ---------- vídeos ----------
+
+test('vídeo: URL limpa só com o ID, de /watch e /shorts', () => {
+  const yt = SITES.videos;
+  assert.deepEqual(parseVideoUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL123&t=42s', yt), {
+    site: 'youtube',
+    host: 'www.youtube.com',
+    id: 'dQw4w9WgXcQ',
+    url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+  });
+  assert.equal(parseVideoUrl('https://m.youtube.com/watch?v=dQw4w9WgXcQ', yt).url, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+  assert.equal(parseVideoUrl('https://www.youtube.com/shorts/abcDEF12345', yt).url, 'https://www.youtube.com/shorts/abcDEF12345');
+  assert.equal(parseVideoUrl('https://www.youtube.com/watch?v=curto', yt), null);
+  assert.equal(parseVideoUrl('https://www.youtube.com/results?search_query=x', yt), null);
+  assert.equal(parseVideoUrl('https://www.youtube.com/', yt), null);
+  assert.equal(parseVideoUrl('http://www.youtube.com/watch?v=dQw4w9WgXcQ', yt), null);
+  assert.equal(parseVideoUrl('https://evil.com/watch?v=dQw4w9WgXcQ', yt), null);
+});
+
+test('vídeo: título sem o sufixo do YouTube e sem contador de notificações', () => {
+  const yt = SITES.videos[0];
+  assert.equal(cleanVideoTitle('(3) Como funciona o TCP - YouTube', yt), 'Como funciona o TCP');
+  assert.equal(cleanVideoTitle('Aula 1 - Cálculo - YouTube', yt), 'Aula 1 - Cálculo');
+  assert.equal(cleanVideoTitle('YouTube', yt), '');
+  assert.equal(cleanVideoTitle('', yt), '');
+});
+
+test('vídeo: mesmo vídeo com título diferente é o mesmo registro; IDs diferenciam maiúsculas', () => {
+  const base = { type: 'video', site: 'youtube', host: 'www.youtube.com', timestamp: ts };
+  const a = buildRecord({ ...base, text: 'Título A', url: 'https://www.youtube.com/watch?v=abcDEF12345' }, noSettings);
+  const b = buildRecord({ ...base, text: 'Título B', url: 'https://www.youtube.com/watch?v=abcDEF12345' }, noSettings);
+  const c = buildRecord({ ...base, text: 'Título A', url: 'https://www.youtube.com/watch?v=ABCDEF12345' }, noSettings);
+  assert.equal(a.dedupeKey, b.dedupeKey);
+  assert.notEqual(a.dedupeKey, c.dedupeKey);
+  assert.equal(a.url, 'https://www.youtube.com/watch?v=abcDEF12345');
+});
+
+// ---------- sites visitados ----------
+
+test('visita: guarda só domínio e caminho, sem query nem fragmento', () => {
+  assert.deepEqual(cleanVisitUrl('https://www.example.com/blog/post-1?utm_source=x&token=abc#comentarios', SITES), {
+    site: 'example.com',
+    host: 'www.example.com',
+    url: 'www.example.com/blog/post-1'
+  });
+  assert.equal(cleanVisitUrl('https://developer.mozilla.org/', SITES).url, 'developer.mozilla.org');
+  assert.equal(cleanVisitUrl('http://site-antigo.com.br/pagina', SITES).url, 'site-antigo.com.br/pagina');
+});
+
+test('visita: trechos com cara de token no caminho são trocados', () => {
+  const r = cleanVisitUrl('https://app.example.com/reset-password/9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c', SITES);
+  assert.equal(r.url, 'app.example.com/reset-password/…');
+  const doc = cleanVisitUrl('https://docs.google.com/document/d/1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789/edit', SITES);
+  assert.equal(doc.url, 'docs.google.com/document/d/…/edit');
+  // palavras comuns, mesmo longas, ficam
+  assert.equal(cleanVisitUrl('https://pt.wikipedia.org/wiki/Desenvolvimento_sustent%C3%A1vel', SITES).url,
+    'pt.wikipedia.org/wiki/Desenvolvimento_sustent%C3%A1vel');
+});
+
+test('visita: o que não vira registro', () => {
+  const none = [
+    'chrome://settings',
+    'chrome-extension://abc/pages/report.html',
+    'file:///Users/eu/doc.pdf',
+    'about:blank',
+    'http://localhost:3000/app',
+    'http://127.0.0.1:8080/',
+    'https://192.168.0.10/admin',
+    'https://minha-maquina.local/',
+    'https://usuario:senha@example.com/',
+    // já captados de outro jeito
+    'https://www.google.com/search?q=teste',
+    'https://www.youtube.com/results?search_query=teste',
+    'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    'https://claude.ai/chat/123',
+    'https://chatgpt.com/c/abc',
+    'https://gemini.google.com/app'
+  ];
+  for (const href of none) assert.equal(cleanVisitUrl(href, SITES), null, href);
+  assert.ok(cleanVisitUrl('https://www.youtube.com/@canal', SITES), 'outras páginas do YouTube são visitas');
+});
+
+test('visita: título da página, com o endereço como reserva', () => {
+  assert.equal(visitTitle('(2) Caixa de entrada', 'mail.example.com'), 'Caixa de entrada');
+  assert.equal(visitTitle('', 'example.com/x'), 'example.com/x');
+  assert.equal(visitTitle('https://example.com/x', 'example.com/x'), 'example.com/x');
+});
+
+test('visita: sites e termos ignorados valem também para o endereço', () => {
+  const base = { type: 'visit', site: 'meubanco.com.br', host: 'www.meubanco.com.br', text: 'Extrato', url: 'www.meubanco.com.br/extrato', timestamp: ts };
+  assert.equal(buildRecord(base, { ...noSettings, ignoredSites: ['meubanco.com.br'] }), null);
+  assert.equal(buildRecord(base, { ...noSettings, ignoredTerms: ['extrato'] }), null);
+  assert.equal(buildRecord({ ...base, text: 'Página' }, { ...noSettings, ignoredTerms: ['meubanco'] }), null);
+  assert.ok(buildRecord(base, noSettings));
+});
+
+test('visita: dados sensíveis no endereço são mascarados', () => {
+  const r = buildRecord(
+    { type: 'visit', site: 'example.com', host: 'example.com', text: 'Perfil', url: 'example.com/u/fulano@gmail.com', timestamp: ts },
+    noSettings
+  );
+  assert.ok(!r.url.includes('fulano@gmail.com'));
+  assert.ok(r.url.includes('[EMAIL]'));
 });

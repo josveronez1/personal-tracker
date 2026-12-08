@@ -11,7 +11,7 @@ h2 { font-size: 13px; margin: 0; }
 }
 .badge.on { color: #1a7f37; border-color: #1a7f37; }
 .badge.off { color: var(--danger); border-color: var(--danger); }
-.counters { display: flex; gap: 24px; }
+.counters { display: flex; gap: 20px; flex-wrap: wrap; }
 .counters div { display: flex; flex-direction: column; }
 .counters strong { font-size: 24px; }
 form input { flex: 1; min-width: 0; }

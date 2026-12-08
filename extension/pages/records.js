@@ -1,11 +1,11 @@
 import '../sites/selectors.js';
-import { applyI18n, t } from '../lib/i18n.js';
+import { applyI18n, t, typeLabel } from '../lib/i18n.js';
 import { listByDay, listDays, deleteRecord, deleteDay, deleteAll } from '../lib/db.js';
 import { dayKey, foldText } from '../lib/records.js';
 
 const $ = (id) => document.getElementById(id);
 const siteLabels = Object.fromEntries(
-  [...globalThis.PT_SITES.search, ...globalThis.PT_SITES.prompts].map((s) => [s.id, s.label])
+  [...globalThis.PT_SITES.search, ...globalThis.PT_SITES.videos, ...globalThis.PT_SITES.prompts].map((s) => [s.id, s.label])
 );
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
 
@@ -32,7 +32,7 @@ function renderRows() {
   const type = $('filter-type').value;
   const query = foldText($('filter-text').value);
   const rows = currentRows.filter(
-    (r) => (!type || r.type === type) && (!query || foldText(r.text).includes(query))
+    (r) => (!type || r.type === type) && (!query || foldText(`${r.text} ${r.url ?? ''}`).includes(query))
   );
 
   $('rows').replaceChildren(
@@ -47,7 +47,7 @@ function renderRows() {
       const typeCell = document.createElement('td');
       const badge = document.createElement('span');
       badge.className = 'type';
-      badge.textContent = r.type === 'search' ? t('typeSearch') : t('typePrompt');
+      badge.textContent = typeLabel(r.type);
       typeCell.append(badge);
 
       const actions = document.createElement('td');
@@ -61,11 +61,25 @@ function renderRows() {
       });
       actions.append(del);
 
+      const textCell = cell('text', '');
+      if (r.url) {
+        // Vídeos e sites: o título leva ao endereço gravado (só https).
+        const a = document.createElement('a');
+        a.href = r.url.startsWith('https://') ? r.url : `https://${r.url}`;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = r.text;
+        a.title = r.url;
+        textCell.append(a);
+      } else {
+        textCell.textContent = r.text;
+      }
+
       tr.append(
         cell('time', timeFormat.format(r.timestamp)),
         typeCell,
         cell('site', siteLabels[r.site] ?? r.site),
-        cell('text', r.text),
+        textCell,
         cell('count', r.count > 1 ? `×${r.count}` : ''),
         actions
       );

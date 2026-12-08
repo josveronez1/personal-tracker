@@ -31,8 +31,9 @@ async function render() {
   $('toggle-pause').textContent = settings.paused ? t('resume') : t('pause');
 
   const today = await listByDay(dayKey(Date.now()));
-  $('count-search').textContent = today.filter((r) => r.type === 'search').length;
-  $('count-prompt').textContent = today.filter((r) => r.type === 'prompt').length;
+  for (const type of ['search', 'prompt', 'video', 'visit']) {
+    $(`count-${type}`).textContent = today.filter((r) => r.type === type).length;
+  }
 
   renderChips($('list-terms'), settings.ignoredTerms, async (item) => {
     await updateSettings({ ignoredTerms: settings.ignoredTerms.filter((x) => x !== item) });

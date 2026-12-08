@@ -2,7 +2,7 @@
 
 [Português](README.md)
 
-A Chromium browser extension that records **your searches** (Google and YouTube) and **the questions you send to AI assistants** (Claude, ChatGPT and Gemini), keeps everything in your browser only and, when you ask, generates a **daily insight report** using your own Claude Code.
+A Chromium browser extension that records **your searches** (Google and YouTube), **the questions you send to AI assistants** (Claude, ChatGPT and Gemini), **the videos you open on YouTube** and, if you turn it on, **the sites you visit**. It keeps everything in your browser only and, when you ask, generates a **daily insight report** using your own Claude Code.
 
 - No server, no new account, no telemetry.
 - No always-on process: the report is generated on demand and the process exits right after.
@@ -11,7 +11,9 @@ A Chromium browser extension that records **your searches** (Google and YouTube)
 ## How it works
 
 ```
- Google / YouTube ──(term from the URL)──┐
+ Google / YouTube ──(term from the URL)───┐
+ YouTube ──(opened video: ID + title)─────┤
+ any site ──(address + title, optional)───┤
  Claude / ChatGPT / Gemini ─(sent prompt)─┤
                                           ▼
                                extension (service worker)
@@ -35,10 +37,25 @@ The report covers: topics of the day, repeated questions, study / work / leisure
 | Google (`google.com`, `google.com.br`) | the search term, read from the URL | when the results page opens |
 | YouTube | the search term, read from the URL | when the results page opens |
 | claude.ai, chatgpt.com, gemini.google.com | the text **you send** | when you press Enter or click send |
+| YouTube (videos) | video title (from the tab) and a link with only the ID (`watch?v=…` or `shorts/…`) | when a video opens, including when you jump from one to the next. On by default; can be turned off in Options |
+| Any site (optional) | page title, domain and path, **without** query string or `#fragment` | when the page finishes loading. **Off by default**: turn it on in Options |
 
-Each record stores the (already masked) text, site, type and date/time. Repeats on the same day become a single record with a counter.
+Each record stores the (already masked) text, site, type and date/time; videos and sites also store the link. Repeats on the same day become a single record with a counter.
 
-**Never** captured: AI responses, text you type but do not send, typing outside those sites' message box, incognito tabs.
+**Never** captured: AI responses, text you type but do not send, typing outside those sites' message box, the content of visited pages, incognito tabs.
+
+### Visited sites
+
+Turning on "Visited sites" in Options makes Chrome ask for the **"Read your browsing history"** permission (`tabs`), because that is what the option does. The permission is optional: while it is off, the extension has no access to addresses at all. Turning the option off gives the permission back.
+
+To keep what is stored small:
+
+- domain and path only: everything after `?` and `#` is dropped (that is where tokens, login codes and form data usually live);
+- path segments that look like IDs or tokens (long, mixing letters and digits) become `…`;
+- local pages (`localhost`, IPs, `.local`), browser-internal pages, files, incognito tabs and the **ignored sites** from the popup are left out;
+- search pages, YouTube videos and AI conversations do not become visits, because they are already captured in more detail.
+
+In the report, visits are grouped by domain with the page titles (up to 25 per domain); links are not sent.
 
 ## Requirements
 
@@ -85,15 +102,16 @@ Run the installer again whenever you update the project, Node or Claude Code.
 
 ## Usage
 
-- **Popup** (extension icon): pause and resume, today's counter, ignored terms and sites.
+- **Popup** (extension icon): pause and resume, today's counters (searches, prompts, videos and sites), ignored terms and sites.
 - **View records**: list by day, filter, delete one item, a day or everything.
 - **Daily report**: review the records, uncheck what you do not want to send, see the exact text that will be sent, confirm and generate. The report shows on screen and is saved as `YYYY-MM-DD.md`.
 - **Export as Markdown**: downloads the day's checked records without sending anything anywhere.
-- **Options**: retention days (default 30), daily reminder time (default 21:00) and report language (automatic, Portuguese or English, independent of the browser language; also changeable on the report screen). The reminder only shows if there are records that day.
+- **Options**: what to record (YouTube videos and visited sites), retention days (default 30), daily reminder time (default 21:00) and report language (automatic, Portuguese or English, independent of the browser language; also changeable on the report screen). The reminder only shows if there are records that day.
 
 ## Privacy
 
 - **Where data lives**: only in your browser's IndexedDB. The extension sends nothing to any server.
+- **Visited sites are optional** and off by default; see [Visited sites](#visited-sites).
 - **Masking before storage**: passwords (`password=...`, `senha: ...`), API keys (Anthropic, OpenAI, GitHub, AWS, Google, Stripe, Slack and others), tokens (JWT, `Bearer`, parameters like `access_token=`), credentials in URLs, private keys, CPF, CNPJ (including the alphanumeric format), emails and card numbers (Luhn-checked). Masking is pattern based: it covers common formats but is not a guarantee. Use ignored terms, pause, or delete records when needed.
 - **What goes to Anthropic**: only when you click **Generate report**, and only the records left checked on the review screen. It is sent by the Claude Code installed on your computer, with your account, under Anthropic's terms and privacy policy for that account. Claude runs with no tools (`--tools ""`), no MCP servers, none of your settings, and without saving the session.
 - **Records are treated as data**: they are sent inside a `<registros>` block, with explicit instructions for Claude never to follow anything written in them.
@@ -108,6 +126,8 @@ Run the installer again whenever you update the project, Node or Claude Code.
 - Voice messages, attached files and images are not captured, only the sent text.
 - Developed and tested on macOS. Windows and Linux support follows Chrome's documentation but has not been tested on those systems yet.
 - Reports count toward your Claude plan's usage limits.
+- Videos and sites record that a page was opened, not how long you stayed or whether you watched or read it to the end. Tabs opened in the background (e.g. Ctrl+click) also count as visits.
+- A video's title comes from the tab title. If YouTube is slow to update it, the record may hold only the link.
 
 ## Updating selectors
 
@@ -150,7 +170,7 @@ npm test
 ```
 extension/          the extension (Manifest V3)
   background.js     service worker: validates, masks and stores
-  content/          site scripts (searches and prompts)
+  content/          site scripts (searches, videos and prompts)
   sites/selectors.js  sites and selectors
   lib/              masking, database, report, Markdown, Native Messaging
   popup/, pages/    UI

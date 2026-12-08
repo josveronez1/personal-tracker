@@ -1,5 +1,5 @@
 import '../sites/selectors.js';
-import { applyI18n, t } from '../lib/i18n.js';
+import { applyI18n, t, typeLabel } from '../lib/i18n.js';
 import { listByDay, listDays } from '../lib/db.js';
 import { dayKey } from '../lib/records.js';
 import { buildReportInput, exportDayMarkdown, resolveReportLanguage, timeOf } from '../lib/report.js';
@@ -10,7 +10,7 @@ import { getReport, saveReport } from '../lib/reports-store.js';
 
 const $ = (id) => document.getElementById(id);
 const siteLabels = Object.fromEntries(
-  [...globalThis.PT_SITES.search, ...globalThis.PT_SITES.prompts].map((s) => [s.id, s.label])
+  [...globalThis.PT_SITES.search, ...globalThis.PT_SITES.videos, ...globalThis.PT_SITES.prompts].map((s) => [s.id, s.label])
 );
 let language = resolveReportLanguage('auto', chrome.i18n.getUILanguage());
 
@@ -72,7 +72,7 @@ function renderReview() {
       time.textContent = timeOf(r.timestamp);
       const site = document.createElement('span');
       site.className = 'muted';
-      site.textContent = siteLabels[r.site] ?? r.site;
+      site.textContent = `${typeLabel(r.type)} · ${siteLabels[r.site] ?? r.site}`;
       const text = document.createElement('span');
       text.className = 'text';
       text.textContent = r.count > 1 ? `${r.text}  (×${r.count})` : r.text;
@@ -162,6 +162,8 @@ function exportMarkdown() {
       title: t('exportTitle'),
       searches: t('exportSearches'),
       prompts: t('exportPrompts'),
+      videos: t('exportVideos'),
+      visits: t('exportVisits'),
       none: t('exportNone'),
       note: t('exportNote')
     }

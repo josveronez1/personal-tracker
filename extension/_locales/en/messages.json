@@ -3,7 +3,7 @@
     "message": "Personal Tracker"
   },
   "extDescription": {
-    "message": "Locally records your searches and AI prompts and generates a daily insight report."
+    "message": "Records your searches, AI prompts, videos and (if you turn it on) visited sites locally, and builds a daily report with insights."
   },
   "statusActive": {
     "message": "Active"
@@ -147,7 +147,7 @@
     "message": "Records live only in this browser's IndexedDB. The extension sends nothing to any server."
   },
   "privacyMask": {
-    "message": "Passwords, API keys, tokens, CPF, CNPJ, emails and card numbers are masked before being stored."
+    "message": "Passwords, API keys, tokens, CPF, CNPJ, emails and cards are masked before being stored. Of visited addresses, only domain and path are kept."
   },
   "privacyTelemetry": {
     "message": "No telemetry or usage analytics. Capture does not run in incognito tabs."
@@ -295,5 +295,38 @@
   },
   "langAuto": {
     "message": "Automatic (browser language)"
+  },
+  "captureTitle": {
+    "message": "What to record"
+  },
+  "captureAlways": {
+    "message": "Google and YouTube searches and prompts sent to Claude, ChatGPT and Gemini are always recorded (use Pause in the extension icon to stop)."
+  },
+  "trackVideos": {
+    "message": "Videos opened on YouTube (title and link)"
+  },
+  "trackVisits": {
+    "message": "Visited sites (page title, domain and path)"
+  },
+  "trackVisitsHelp": {
+    "message": "When you turn this on, Chrome asks for permission to read your browsing history. Addresses are stored without the part after \"?\" and \"#\", where tokens and personal data usually live. Incognito tabs, local pages and ignored sites are left out. Turning it off gives the permission back."
+  },
+  "typeVideo": {
+    "message": "Video"
+  },
+  "typeVisit": {
+    "message": "Site"
+  },
+  "videos": {
+    "message": "videos"
+  },
+  "visits": {
+    "message": "sites"
+  },
+  "exportVideos": {
+    "message": "Videos"
+  },
+  "exportVisits": {
+    "message": "Visited sites"
   }
 }

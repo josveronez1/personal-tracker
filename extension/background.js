@@ -3,7 +3,16 @@
 // aqui o remetente é validado, o texto é mascarado e só então é gravado.
 
 import './sites/selectors.js';
-import { buildRecord, dayKey, parseSearchUrl, TYPES } from './lib/records.js';
+import {
+  buildRecord,
+  cleanVideoTitle,
+  cleanVisitUrl,
+  dayKey,
+  parseSearchUrl,
+  parseVideoUrl,
+  visitTitle,
+  TYPES
+} from './lib/records.js';
 import { getSettings } from './lib/settings.js';
 import { upsertRecord, deleteOlderThan, listByDay } from './lib/db.js';
 import { deleteReportsBefore } from './lib/reports-store.js';
@@ -54,9 +63,29 @@ async function handlePrompt(message, host) {
   return { saved: true, result: await upsertRecord(record) };
 }
 
+async function handleVideo(message, host) {
+  const parsed = parseVideoUrl(message.url, SITES.videos);
+  if (!parsed || parsed.host !== host) return { saved: false };
+  const settings = await getSettings();
+  if (!settings.trackVideos) return { saved: false };
+  const site = SITES.videos.find((s) => s.id === parsed.site);
+  // Sem título (a página não terminou de carregar), guarda o link do vídeo.
+  const title = cleanVideoTitle(message.title, site) || parsed.url;
+  const record = buildRecord(
+    { type: TYPES.video, site: parsed.site, host, text: title, url: parsed.url, timestamp: Date.now() },
+    settings
+  );
+  if (!record) return { saved: false };
+  return { saved: true, result: await upsertRecord(record) };
+}
+
 const HANDLERS = {
   'search-nav': { valid: (m) => typeof m.url === 'string', run: handleSearchNav },
-  prompt: { valid: (m) => typeof m.text === 'string', run: handlePrompt }
+  prompt: { valid: (m) => typeof m.text === 'string', run: handlePrompt },
+  video: {
+    valid: (m) => typeof m.url === 'string' && typeof m.title === 'string',
+    run: handleVideo
+  }
 };
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -73,6 +102,71 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       sendResponse({ saved: false });
     });
   return true; // resposta assíncrona
+});
+
+// ---------- sites visitados ----------
+// Só funciona com a opção ligada e a permissão "tabs" concedida (pedida na
+// tela de Opções). Sem a permissão, o Chrome não informa URL nem título.
+// Abas anônimas nunca chegam aqui com dados: a extensão não roda nelas, e
+// ainda assim elas são descartadas abaixo.
+
+const VISIT_SETTLE_MS = 1500;
+const visitTimers = new Map(); // aba -> timer
+const lastVisit = new Map(); // aba -> última URL limpa gravada
+
+async function recordVisit(tabId) {
+  visitTimers.delete(tabId);
+  let tab;
+  try {
+    tab = await chrome.tabs.get(tabId);
+  } catch {
+    return; // aba fechada
+  }
+  if (!tab || tab.incognito || tab.status !== 'complete' || !tab.url) return;
+  const clean = cleanVisitUrl(tab.url, SITES);
+  if (!clean) return;
+  if (lastVisit.get(tabId) === clean.url) return;
+  const settings = await getSettings();
+  if (!settings.trackVisits) return;
+  lastVisit.set(tabId, clean.url);
+  const record = buildRecord(
+    {
+      type: TYPES.visit,
+      site: clean.site,
+      host: clean.host,
+      text: visitTitle(tab.title, clean.url),
+      url: clean.url,
+      timestamp: Date.now()
+    },
+    settings
+  );
+  if (record) await upsertRecord(record);
+}
+
+// Espera a aba assentar (fim do carregamento e título atualizado; em sites
+// que trocam de página sem recarregar, o título muda depois da URL).
+chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
+  if (tab.incognito || !tab.url) return;
+  if (!change.url && !change.title && change.status !== 'complete') return;
+  clearTimeout(visitTimers.get(tabId));
+  visitTimers.set(
+    tabId,
+    setTimeout(() => recordVisit(tabId).catch(console.error), VISIT_SETTLE_MS)
+  );
+});
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+  clearTimeout(visitTimers.get(tabId));
+  visitTimers.delete(tabId);
+  lastVisit.delete(tabId);
+});
+
+// Se a permissão for retirada (ex.: em chrome://extensions), desliga a opção.
+chrome.permissions.onRemoved.addListener(async (perms) => {
+  if (perms.permissions?.includes('tabs')) {
+    const stored = await chrome.storage.local.get('settings');
+    await chrome.storage.local.set({ settings: { ...(stored.settings ?? {}), trackVisits: false } });
+  }
 });
 
 // ---------- retenção ----------

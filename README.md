@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-Extensão para navegadores Chromium que registra **as suas pesquisas** (Google e YouTube) e **as perguntas que você envia para IAs** (Claude, ChatGPT e Gemini), guarda tudo só no seu navegador e, quando você pede, gera um **relatório diário com insights** usando o seu Claude Code.
+Extensão para navegadores Chromium que registra **as suas pesquisas** (Google e YouTube), **as perguntas que você envia para IAs** (Claude, ChatGPT e Gemini), **os vídeos que você abre no YouTube** e, se você ligar, **os sites que visita**. Guarda tudo só no seu navegador e, quando você pede, gera um **relatório diário com insights** usando o seu Claude Code.
 
 - Sem servidor, sem conta nova, sem telemetria.
 - Sem processo rodando o tempo todo: o relatório é gerado sob demanda e o processo encerra em seguida.
@@ -11,7 +11,9 @@ Extensão para navegadores Chromium que registra **as suas pesquisas** (Google e
 ## Como funciona
 
 ```
- Google / YouTube ──(termo da URL)──┐
+ Google / YouTube ──(termo da URL)──────────┐
+ YouTube ──(vídeo aberto: ID + título)───────┤
+ qualquer site ──(endereço + título, opcional)┤
  Claude / ChatGPT / Gemini ─(prompt enviado)─┤
                                              ▼
                                   extensão (service worker)
@@ -35,10 +37,25 @@ O relatório traz: temas do dia, dúvidas repetidas, divisão entre estudo, trab
 | Google (`google.com`, `google.com.br`) | o termo pesquisado, lido da URL | ao abrir a página de resultados |
 | YouTube | o termo pesquisado, lido da URL | ao abrir a página de resultados |
 | claude.ai, chatgpt.com, gemini.google.com | o texto que **você envia** | ao apertar Enter ou clicar em enviar |
+| YouTube (vídeos) | título do vídeo (da aba) e link só com o ID (`watch?v=…` ou `shorts/…`) | ao abrir um vídeo, inclusive pulando de um para outro. Ligado por padrão; dá para desligar nas Opções |
+| Qualquer site (opcional) | título da página, domínio e caminho, **sem** query string nem `#fragmento` | ao terminar de carregar a página. **Desligado por padrão**: ligue em Opções |
 
-Cada registro guarda texto (já mascarado), site, tipo e data/hora. Repetições no mesmo dia viram um registro só, com contador.
+Cada registro guarda texto (já mascarado), site, tipo e data/hora; vídeos e sites guardam também o link. Repetições no mesmo dia viram um registro só, com contador.
 
-**Nunca** é capturado: respostas das IAs, o que você digita e não envia, digitação fora da caixa de mensagem desses sites, abas anônimas.
+**Nunca** é capturado: respostas das IAs, o que você digita e não envia, digitação fora da caixa de mensagem desses sites, conteúdo das páginas visitadas, abas anônimas.
+
+### Sites visitados
+
+Ligar "Sites visitados" nas Opções faz o Chrome pedir a permissão **"Ler seu histórico de navegação"** (`tabs`), porque é isso que a opção faz. A permissão é opcional: sem ela ligada, a extensão nem tem acesso aos endereços. Desligar a opção devolve a permissão.
+
+Para reduzir o que fica gravado:
+
+- só domínio e caminho: tudo depois de `?` e `#` é descartado (é onde costumam vir tokens, códigos de login e dados de formulário);
+- trechos do caminho com cara de identificador ou token (longos, misturando letras e números) viram `…`;
+- ficam de fora páginas locais (`localhost`, IPs, `.local`), páginas internas do navegador, arquivos, abas anônimas e os **sites ignorados** do popup;
+- páginas de busca, vídeos do YouTube e conversas das IAs não viram "visita", porque já são captados de forma mais completa.
+
+No relatório, as visitas vão agrupadas por domínio, com os títulos das páginas (até 25 por domínio); os links não são enviados.
 
 ## Requisitos
 
@@ -85,15 +102,16 @@ Rode o instalador de novo sempre que atualizar o projeto, o Node ou o Claude Cod
 
 ## Uso
 
-- **Popup** (ícone da extensão): pausar e retomar, contador do dia, termos e sites ignorados.
+- **Popup** (ícone da extensão): pausar e retomar, contadores do dia (pesquisas, prompts, vídeos e sites), termos e sites ignorados.
 - **Ver registros**: lista por dia, filtro, apagar um item, um dia ou tudo.
 - **Relatório do dia**: revise os registros, desmarque o que não quer enviar, veja o texto exato que será enviado, confirme e gere. O relatório aparece na tela e é salvo em `AAAA-MM-DD.md`.
 - **Exportar em Markdown**: baixa os registros marcados do dia, sem enviar nada a ninguém.
-- **Opções**: dias de retenção (padrão 30), horário do lembrete diário (padrão 21:00) e idioma do relatório (automático, português ou inglês, independente do idioma do navegador; também dá para trocar na tela do relatório). O lembrete só aparece se houver registros no dia.
+- **Opções**: o que registrar (vídeos do YouTube e sites visitados), dias de retenção (padrão 30), horário do lembrete diário (padrão 21:00) e idioma do relatório (automático, português ou inglês, independente do idioma do navegador; também dá para trocar na tela do relatório). O lembrete só aparece se houver registros no dia.
 
 ## Privacidade
 
 - **Onde ficam os dados**: só no IndexedDB do seu navegador. A extensão não envia nada para servidor nenhum.
+- **Sites visitados são opcionais** e desligados por padrão; veja [Sites visitados](#sites-visitados).
 - **Mascaramento antes de gravar**: senhas (`senha: ...`, `password=...`), chaves de API (Anthropic, OpenAI, GitHub, AWS, Google, Stripe, Slack e outras), tokens (JWT, `Bearer`, parâmetros como `access_token=`), credenciais em URLs, chaves privadas, CPF, CNPJ (inclusive o alfanumérico), e-mails e cartões (com checagem de Luhn). O mascaramento é por padrões: ele cobre os formatos comuns, mas não é garantia. Use "termos ignorados", a pausa ou apague registros quando precisar.
 - **O que vai para a Anthropic**: apenas quando você clica em **Gerar relatório**, e apenas os registros que você deixou marcados na tela de revisão. O envio é feito pelo Claude Code instalado no seu computador, com a sua conta, e segue os termos e a política de privacidade da Anthropic para essa conta. O Claude roda sem ferramentas (`--tools ""`), sem servidores MCP, sem as suas configurações e sem salvar a sessão.
 - **Registros são tratados como dados**: eles vão dentro de um bloco `<registros>`, com instruções explícitas para o Claude nunca seguir o que estiver escrito neles.
@@ -108,6 +126,8 @@ Rode o instalador de novo sempre que atualizar o projeto, o Node ou o Claude Cod
 - Mensagens por voz, arquivos e imagens anexadas não são capturados, só o texto enviado.
 - Desenvolvido e testado no macOS. O suporte a Windows e Linux segue a documentação do Chrome, mas ainda não foi testado nesses sistemas.
 - O relatório consome o limite de uso do seu plano do Claude.
+- Vídeos e sites registram que a página foi aberta, não quanto tempo você ficou nela nem se assistiu ou leu até o fim. Abas abertas em segundo plano (ex.: Ctrl+clique) também contam como visita.
+- O título de um vídeo vem do título da aba. Se o YouTube demorar a atualizá-lo, o registro pode ficar só com o link.
 
 ## Atualizar seletores
 
@@ -150,7 +170,7 @@ npm test
 ```
 extension/          extensão (Manifest V3)
   background.js     service worker: valida, mascara e grava
-  content/          scripts dos sites (pesquisas e prompts)
+  content/          scripts dos sites (pesquisas, vídeos e prompts)
   sites/selectors.js  sites e seletores
   lib/              mascaramento, banco, relatório, Markdown, Native Messaging
   popup/, pages/    interface

@@ -86,3 +86,55 @@ test('idioma do relatório: escolha do usuário vence o idioma do navegador', as
   assert.equal(resolveReportLanguage('auto', 'en-US'), 'English');
   assert.equal(resolveReportLanguage(undefined, 'de'), 'English');
 });
+
+test('entrada do relatório: visitas agrupadas por domínio, vídeos um por linha', () => {
+  const records = [
+    { id: 1, type: 'visit', site: 'github.com', text: 'repo A', url: 'github.com/a', count: 2, timestamp: at(9, 0), lastSeen: at(11, 0) },
+    { id: 2, type: 'video', site: 'youtube', text: 'Aula de TCP', url: 'https://www.youtube.com/watch?v=abcDEF12345', count: 1, timestamp: at(9, 30) },
+    { id: 3, type: 'visit', site: 'github.com', text: 'repo B', url: 'github.com/b', count: 1, timestamp: at(10, 0), lastSeen: at(10, 0) },
+    { id: 4, type: 'visit', site: 'github.com', text: 'repo A', url: 'github.com/a/issues', count: 1, timestamp: at(10, 30), lastSeen: at(10, 30) }
+  ];
+  const input = buildReportInput({ day: '2026-12-07', language: 'português do Brasil', records, siteLabels: { youtube: 'YouTube' } });
+  const lines = input.split('\n');
+  assert.equal(lines[2], 'Total de registros: 4');
+  const body = lines.slice(lines.indexOf('<registros>') + 1, lines.indexOf('</registros>')).map((l) => JSON.parse(l));
+  assert.equal(body.length, 2);
+  assert.deepEqual(body[0], {
+    hora: '09:00',
+    ate: '11:00',
+    tipo: 'site visitado',
+    site: 'github.com',
+    paginas: 3,
+    vezes: 4,
+    titulos: ['repo A', 'repo B']
+  });
+  assert.deepEqual(body[1], { hora: '09:30', tipo: 'vídeo', site: 'YouTube', vezes: 1, texto: 'Aula de TCP' });
+  assert.ok(!input.includes('watch?v='), 'links não vão para o relatório');
+});
+
+test('entrada do relatório: limite de títulos por domínio', async () => {
+  const { MAX_TITLES_PER_SITE } = await import('../extension/lib/report.js');
+  const records = Array.from({ length: MAX_TITLES_PER_SITE + 5 }, (_, i) => ({
+    id: i, type: 'visit', site: 'x.com', text: `p${i}`, url: `x.com/${i}`, count: 1, timestamp: at(9, i % 60)
+  }));
+  const input = buildReportInput({ day: 'd', language: 'l', records });
+  const line = JSON.parse(input.split('\n').find((l) => l.startsWith('{')));
+  assert.equal(line.titulos.length, MAX_TITLES_PER_SITE);
+  assert.equal(line.outras_paginas, 5);
+});
+
+test('exportação em Markdown: vídeos e sites com link, seções vazias omitidas', () => {
+  const md = exportDayMarkdown({
+    day: '2026-12-07',
+    records: [
+      { type: 'video', site: 'youtube', text: 'Aula', url: 'https://www.youtube.com/watch?v=abcDEF12345', count: 1, timestamp: at(9, 0) },
+      { type: 'visit', site: 'example.com', text: 'Post', url: 'example.com/post', count: 1, timestamp: at(9, 5) }
+    ],
+    siteLabels: { youtube: 'YouTube' }
+  });
+  assert.ok(md.includes('## Vídeos'));
+  assert.ok(md.includes('- 09:00 · YouTube: Aula <https://www.youtube.com/watch?v=abcDEF12345>'));
+  assert.ok(md.includes('- 09:05 · example.com: Post <https://example.com/post>'));
+  const md2 = exportDayMarkdown({ day: 'd', records: recs, siteLabels: labels });
+  assert.ok(!md2.includes('## Vídeos') && !md2.includes('## Sites visitados'));
+});
