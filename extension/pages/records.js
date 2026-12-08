@@ -2,6 +2,8 @@ import '../sites/selectors.js';
 import { applyI18n, t, typeLabel } from '../lib/i18n.js';
 import { listByDay, listDays, deleteRecord, deleteDay, deleteAll } from '../lib/db.js';
 import { dayKey, foldText } from '../lib/records.js';
+import { getDayTime, listTimeDays, deleteDayTime, deleteSiteTime, deleteAllTime } from '../lib/time-store.js';
+import { rankSites, formatDuration } from '../lib/timetrack.js';
 
 const $ = (id) => document.getElementById(id);
 const siteLabels = Object.fromEntries(
@@ -13,7 +15,7 @@ let currentRows = [];
 
 async function loadDays() {
   const today = dayKey(Date.now());
-  const days = await listDays();
+  const days = [...new Set([...(await listDays()), ...(await listTimeDays())])].sort().reverse();
   if (!days.includes(today)) days.unshift(today);
   const select = $('filter-day');
   const previous = select.value || today;
@@ -91,10 +93,48 @@ function renderRows() {
   $('summary').textContent = t('recordsSummary', [String(rows.length), String(currentRows.length)]);
 }
 
+async function renderTime() {
+  const day = $('filter-day').value;
+  const ranked = rankSites(await getDayTime(day));
+  $('time-card').hidden = ranked.length === 0;
+  const total = ranked.reduce((n, r) => n + r.ms, 0);
+  const top = ranked[0]?.ms || 1;
+  $('time-summary').textContent = t('timeSummary', [formatDuration(total), String(ranked.length)]);
+  $('time-rows').replaceChildren(
+    ...ranked.map((r) => {
+      const tr = document.createElement('tr');
+      const td = (text) => {
+        const el = document.createElement('td');
+        el.textContent = text;
+        return el;
+      };
+      const siteCell = td(r.site);
+      const bar = document.createElement('span');
+      bar.className = 'bar';
+      bar.style.width = `${Math.max(2, Math.round((r.ms / top) * 100))}%`;
+      siteCell.append(bar);
+      const actions = document.createElement('td');
+      const del = document.createElement('button');
+      del.className = 'icon danger';
+      del.textContent = t('delete');
+      del.setAttribute('aria-label', t('deleteSiteTime', [r.site]));
+      del.addEventListener('click', async () => {
+        await deleteSiteTime(day, r.site);
+        await renderTime();
+      });
+      actions.append(del);
+      const firstLast = r.first ? `${timeFormat.format(r.first)}–${timeFormat.format(r.last)}` : '';
+      tr.append(siteCell, td(formatDuration(r.ms)), td(String(r.entries)), td(firstLast), actions);
+      return tr;
+    })
+  );
+}
+
 async function refresh() {
   await loadDays();
   currentRows = await listByDay($('filter-day').value);
   renderRows();
+  await renderTime();
 }
 
 $('filter-day').addEventListener('change', refresh);
@@ -105,12 +145,14 @@ $('delete-day').addEventListener('click', async () => {
   const day = $('filter-day').value;
   if (!confirm(t('confirmDeleteDay', [day]))) return;
   await deleteDay(day);
+  await deleteDayTime(day);
   await refresh();
 });
 
 $('delete-all').addEventListener('click', async () => {
   if (!confirm(t('confirmDeleteAll'))) return;
   await deleteAll();
+  await deleteAllTime();
   await refresh();
 });
 

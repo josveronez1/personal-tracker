@@ -7,6 +7,8 @@ import { getSettings, updateSettings } from '../lib/settings.js';
 import { renderMarkdown } from '../lib/markdown.js';
 import { pingHost, generateReport } from '../lib/native.js';
 import { getReport, saveReport } from '../lib/reports-store.js';
+import { getDayTime } from '../lib/time-store.js';
+import { rankSites, formatDuration } from '../lib/timetrack.js';
 
 const $ = (id) => document.getElementById(id);
 const siteLabels = Object.fromEntries(
@@ -15,6 +17,8 @@ const siteLabels = Object.fromEntries(
 let language = resolveReportLanguage('auto', chrome.i18n.getUILanguage());
 
 let rows = [];
+let timeSites = [];
+const includedTime = () => ($('include-time').checked ? timeSites : []);
 const excluded = new Set();
 let hostOk = false;
 let busy = false;
@@ -88,17 +92,29 @@ function renderReview() {
 function updateSelection() {
   const selected = selectedRows();
   $('selected-count').textContent = t('selectedCount', [String(selected.length), String(rows.length)]);
-  $('consent-text').textContent = t('consentLabel', [String(selected.length)]);
-  $('exact-input').textContent = selected.length
-    ? buildReportInput({ day: currentDay(), language, records: selected, siteLabels })
+  $('consent-text').textContent = t(includedTime().length ? 'consentLabelTime' : 'consentLabel', [String(selected.length)]);
+  $('exact-input').textContent = hasSomething()
+    ? buildReportInput({ day: currentDay(), language, records: selected, siteLabels, timeSites: includedTime() })
     : '';
   // Mudou o que será enviado: pede a confirmação de novo.
   $('consent').checked = false;
   updateGenerateButton();
 }
 
+const hasSomething = () => selectedRows().length > 0 || includedTime().length > 0;
+
 function updateGenerateButton() {
-  $('generate').disabled = busy || !hostOk || !$('consent').checked || selectedRows().length === 0;
+  $('generate').disabled = busy || !hostOk || !$('consent').checked || !hasSomething();
+}
+
+function renderTimeReview() {
+  $('time-review').hidden = timeSites.length === 0;
+  const total = timeSites.reduce((n, r) => n + r.ms, 0);
+  $('include-time-text').textContent = t('includeTime', [String(timeSites.length), formatDuration(total)]);
+  $('time-preview').textContent = timeSites
+    .slice(0, 8)
+    .map((r) => `${r.site} ${formatDuration(r.ms)}`)
+    .join(' · ');
 }
 
 async function showSavedReport() {
@@ -112,7 +128,9 @@ async function showSavedReport() {
 
 async function loadDay() {
   rows = await listByDay(currentDay());
+  timeSites = rankSites(await getDayTime(currentDay()));
   excluded.clear();
+  renderTimeReview();
   renderReview();
   await showSavedReport();
   const url = new URL(location.href);
@@ -124,9 +142,9 @@ async function loadDay() {
 
 async function generate() {
   const selected = selectedRows();
-  if (!selected.length || busy) return;
+  if (!hasSomething() || busy) return;
   const day = currentDay();
-  const input = buildReportInput({ day, language, records: selected, siteLabels });
+  const input = buildReportInput({ day, language, records: selected, siteLabels, timeSites: includedTime() });
   busy = true;
   updateGenerateButton();
   const status = $('gen-status');
@@ -158,12 +176,16 @@ function exportMarkdown() {
     day: currentDay(),
     records: selectedRows(),
     siteLabels,
+    timeSites: includedTime(),
+    formatTime: formatDuration,
     labels: {
       title: t('exportTitle'),
       searches: t('exportSearches'),
       prompts: t('exportPrompts'),
       videos: t('exportVideos'),
       visits: t('exportVisits'),
+      time: t('timeTitle'),
+      entries: t('entriesWord'),
       none: t('exportNone'),
       note: t('exportNote')
     }
@@ -180,6 +202,7 @@ $('day').addEventListener('change', loadDay);
 $('select-all').addEventListener('click', () => { excluded.clear(); renderReview(); });
 $('select-none').addEventListener('click', () => { rows.forEach((r) => excluded.add(r.id)); renderReview(); });
 $('consent').addEventListener('change', updateGenerateButton);
+$('include-time').addEventListener('change', updateSelection);
 $('generate').addEventListener('click', generate);
 $('export').addEventListener('click', exportMarkdown);
 $('report-language').addEventListener('change', async () => {

@@ -12,6 +12,8 @@ h2 { font-size: 13px; margin: 0; }
 .badge.on { color: #1a7f37; border-color: #1a7f37; }
 .badge.off { color: var(--danger); border-color: var(--danger); }
 .counters { display: flex; gap: 20px; flex-wrap: wrap; }
+.top-time { margin: 12px 0 0; padding-left: 20px; font-size: 13px; }
+.top-time li span { color: var(--muted); margin-left: 6px; font-variant-numeric: tabular-nums; }
 .counters div { display: flex; flex-direction: column; }
 .counters strong { font-size: 24px; }
 form input { flex: 1; min-width: 0; }

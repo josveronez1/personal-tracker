@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-Extensão para navegadores Chromium que registra **as suas pesquisas** (Google e YouTube), **as perguntas que você envia para IAs** (Claude, ChatGPT e Gemini), **os vídeos que você abre no YouTube** e, se você ligar, **os sites que visita**. Guarda tudo só no seu navegador e, quando você pede, gera um **relatório diário com insights** usando o seu Claude Code.
+Extensão para navegadores Chromium que registra **as suas pesquisas** (Google e YouTube), **as perguntas que você envia para IAs** (Claude, ChatGPT e Gemini), **os vídeos que você abre no YouTube** e, se você ligar, **os sites que visita e quanto tempo passa em cada um**. Guarda tudo só no seu navegador e, quando você pede, gera um **relatório diário com insights** usando o seu Claude Code.
 
 - Sem servidor, sem conta nova, sem telemetria.
 - Sem processo rodando o tempo todo: o relatório é gerado sob demanda e o processo encerra em seguida.
@@ -56,6 +56,20 @@ Para reduzir o que fica gravado:
 - páginas de busca, vídeos do YouTube e conversas das IAs não viram "visita", porque já são captados de forma mais completa.
 
 No relatório, as visitas vão agrupadas por domínio, com os títulos das páginas (até 25 por domínio); os links não são enviados.
+
+### Tempo por site
+
+Com "Sites visitados" ligado, a extensão também soma o tempo gasto em cada domínio, para mostrar em que você fica orbitando durante o dia.
+
+- Conta só a **aba ativa da janela do navegador em foco**. Abas em segundo plano e o navegador minimizado não contam.
+- Para depois de **2 minutos sem mexer no computador**, e esses 2 minutos de espera não entram. A exceção é a aba que está tocando áudio, para não parar no meio de um vídeo. Tela bloqueada sempre para.
+- "Entradas" é quantas vezes você voltou ao site no dia. Passagens com menos de 3 segundos não contam.
+- O tempo é gravado a cada minuto. Se o navegador fechar de repente, perde-se no máximo um minuto.
+
+Onde ver:
+- **Ver registros:** um quadro com o tempo de cada site no dia, as entradas, o horário da primeira e da última vez, e um botão para apagar cada site.
+- **Popup:** os 3 sites com mais tempo hoje.
+- **Relatório:** os sites com pelo menos 1 minuto (até 30; os outros vão somados) e uma seção "Onde o tempo foi". Na revisão dá para deixar o tempo de fora.
 
 ## Requisitos
 
@@ -126,7 +140,8 @@ Rode o instalador de novo sempre que atualizar o projeto, o Node ou o Claude Cod
 - Mensagens por voz, arquivos e imagens anexadas não são capturados, só o texto enviado.
 - Desenvolvido e testado no macOS. O suporte a Windows e Linux segue a documentação do Chrome, mas ainda não foi testado nesses sistemas.
 - O relatório consome o limite de uso do seu plano do Claude.
-- Vídeos e sites registram que a página foi aberta, não quanto tempo você ficou nela nem se assistiu ou leu até o fim. Abas abertas em segundo plano (ex.: Ctrl+clique) também contam como visita.
+- Uma visita registra que a página foi aberta, não se você assistiu ou leu até o fim. Abas abertas em segundo plano (ex.: Ctrl+clique) também contam como visita.
+- O tempo por site é aproximado: não vê o que você faz fora do navegador, e ler com o computador parado por mais de 2 minutos sem áudio na aba para a contagem.
 - O título de um vídeo vem do título da aba. Se o YouTube demorar a atualizá-lo, o registro pode ficar só com o link.
 
 ## Atualizar seletores

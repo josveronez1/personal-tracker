@@ -34,6 +34,23 @@
       <button id="delete-all" class="danger" data-i18n="deleteAll"></button>
     </section>
 
+    <section id="time-card" class="card stack" hidden aria-labelledby="time-title">
+      <h2 id="time-title" data-i18n="timeTitle"></h2>
+      <p class="muted small" id="time-summary"></p>
+      <table class="time-table">
+        <thead>
+          <tr>
+            <th data-i18n="colSite"></th>
+            <th data-i18n="colTimeSpent"></th>
+            <th data-i18n="colEntries"></th>
+            <th data-i18n="colFirstLast"></th>
+            <th><span class="visually-hidden" data-i18n="colActions"></span></th>
+          </tr>
+        </thead>
+        <tbody id="time-rows"></tbody>
+      </table>
+    </section>
+
     <p id="summary" class="muted" aria-live="polite"></p>
 
     <table>

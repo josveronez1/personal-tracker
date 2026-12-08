@@ -306,10 +306,10 @@
     "message": "Videos opened on YouTube (title and link)"
   },
   "trackVisits": {
-    "message": "Visited sites (page title, domain and path)"
+    "message": "Visited sites and time on each (page title, domain and path)"
   },
   "trackVisitsHelp": {
-    "message": "When you turn this on, Chrome asks for permission to read your browsing history. Addresses are stored without the part after \"?\" and \"#\", where tokens and personal data usually live. Incognito tabs, local pages and ignored sites are left out. Turning it off gives the permission back."
+    "message": "When you turn this on, Chrome asks for permission to read your browsing history. Addresses are stored without the part after \"?\" and \"#\", where tokens and personal data usually live. Time only counts the active tab of the focused window, and stops after 2 minutes without you using the computer (unless the tab is playing audio). Incognito tabs, local pages and ignored sites are left out. Turning it off gives the permission back."
   },
   "typeVideo": {
     "message": "Video"
@@ -328,5 +328,32 @@
   },
   "exportVisits": {
     "message": "Visited sites"
+  },
+  "timeTitle": {
+    "message": "Time per site"
+  },
+  "timeSummary": {
+    "message": "$1 of active browsing across $2 sites. Only the active tab counts, while you use the computer."
+  },
+  "colTimeSpent": {
+    "message": "Time"
+  },
+  "colEntries": {
+    "message": "Visits"
+  },
+  "colFirstLast": {
+    "message": "First–last"
+  },
+  "deleteSiteTime": {
+    "message": "Delete time for $1 on this day"
+  },
+  "includeTime": {
+    "message": "Include time per site ($1 sites, $2 total)"
+  },
+  "consentLabelTime": {
+    "message": "I understand these $1 records and the time per site will be sent to Anthropic to generate the report."
+  },
+  "entriesWord": {
+    "message": "visits"
   }
 }

@@ -2,7 +2,7 @@
 
 [Português](README.md)
 
-A Chromium browser extension that records **your searches** (Google and YouTube), **the questions you send to AI assistants** (Claude, ChatGPT and Gemini), **the videos you open on YouTube** and, if you turn it on, **the sites you visit**. It keeps everything in your browser only and, when you ask, generates a **daily insight report** using your own Claude Code.
+A Chromium browser extension that records **your searches** (Google and YouTube), **the questions you send to AI assistants** (Claude, ChatGPT and Gemini), **the videos you open on YouTube** and, if you turn it on, **the sites you visit and how long you spend on each**. It keeps everything in your browser only and, when you ask, generates a **daily insight report** using your own Claude Code.
 
 - No server, no new account, no telemetry.
 - No always-on process: the report is generated on demand and the process exits right after.
@@ -56,6 +56,20 @@ To keep what is stored small:
 - search pages, YouTube videos and AI conversations do not become visits, because they are already captured in more detail.
 
 In the report, visits are grouped by domain with the page titles (up to 25 per domain); links are not sent.
+
+### Time per site
+
+With "Visited sites" on, the extension also adds up the time spent on each domain, to show where you keep orbiting during the day.
+
+- Only the **active tab of the focused browser window** counts. Background tabs and a minimized browser do not.
+- It stops after **2 minutes without using the computer**, and those 2 waiting minutes are not counted. The exception is a tab playing audio, so a video does not stop the count. A locked screen always stops it.
+- "Visits" is how many times you came back to the site that day. Stays shorter than 3 seconds do not count.
+- Time is saved every minute. If the browser closes suddenly, at most one minute is lost.
+
+Where to see it:
+- **View records:** a table with each site's time for the day, visits, first and last time, and a button to delete each site.
+- **Popup:** today's top 3 sites by time.
+- **Report:** sites with at least 1 minute (up to 30; the rest are summed) and a "Where the time went" section. You can leave time out during review.
 
 ## Requirements
 
@@ -126,7 +140,8 @@ Run the installer again whenever you update the project, Node or Claude Code.
 - Voice messages, attached files and images are not captured, only the sent text.
 - Developed and tested on macOS. Windows and Linux support follows Chrome's documentation but has not been tested on those systems yet.
 - Reports count toward your Claude plan's usage limits.
-- Videos and sites record that a page was opened, not how long you stayed or whether you watched or read it to the end. Tabs opened in the background (e.g. Ctrl+click) also count as visits.
+- A visit records that a page was opened, not whether you watched or read it to the end. Tabs opened in the background (e.g. Ctrl+click) also count as visits.
+- Time per site is approximate: it does not see what you do outside the browser, and reading for more than 2 minutes without touching the computer (and without audio in the tab) stops the count.
 - A video's title comes from the tab title. If YouTube is slow to update it, the record may hold only the link.
 
 ## Updating selectors

@@ -2,6 +2,8 @@ import { applyI18n, t } from '../lib/i18n.js';
 import { getSettings, updateSettings } from '../lib/settings.js';
 import { listByDay } from '../lib/db.js';
 import { dayKey, normalizeText, normalizeSiteEntry } from '../lib/records.js';
+import { getDayTime } from '../lib/time-store.js';
+import { rankSites, formatDuration } from '../lib/timetrack.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -34,6 +36,19 @@ async function render() {
   for (const type of ['search', 'prompt', 'video', 'visit']) {
     $(`count-${type}`).textContent = today.filter((r) => r.type === type).length;
   }
+
+  // Onde o tempo foi gasto hoje (só com "Sites visitados" ligado).
+  const top = rankSites(await getDayTime(dayKey(Date.now()))).slice(0, 3);
+  $('top-time').hidden = top.length === 0;
+  $('top-time').replaceChildren(
+    ...top.map((r) => {
+      const li = document.createElement('li');
+      const span = document.createElement('span');
+      span.textContent = formatDuration(r.ms);
+      li.append(r.site, span);
+      return li;
+    })
+  );
 
   renderChips($('list-terms'), settings.ignoredTerms, async (item) => {
     await updateSettings({ ignoredTerms: settings.ignoredTerms.filter((x) => x !== item) });

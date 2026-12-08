@@ -16,6 +16,8 @@ import {
 import { getSettings } from './lib/settings.js';
 import { upsertRecord, deleteOlderThan, listByDay } from './lib/db.js';
 import { deleteReportsBefore } from './lib/reports-store.js';
+import { addToDay, closeSession, IDLE_SECONDS, timeSiteFor } from './lib/timetrack.js';
+import { deleteTimeBefore, getDayTime, setDayTime } from './lib/time-store.js';
 import { nextReminderTime } from './lib/reminder.js';
 
 const SITES = globalThis.PT_SITES;
@@ -169,6 +171,97 @@ chrome.permissions.onRemoved.addListener(async (perms) => {
   }
 });
 
+// ---------- tempo por site ----------
+// Conta o tempo da aba ativa na janela em foco, enquanto a pessoa usa o
+// computador (ou a aba toca áudio). Faz parte da opção "Sites visitados" e
+// usa a mesma permissão. A sessão atual fica em chrome.storage.session, porque
+// o service worker pode ser encerrado a qualquer momento; um alarme por minuto
+// grava o que já passou, para que fechar o navegador perca no máximo um minuto.
+
+const TIME_ALARM = 'pt-time';
+const SESSION_KEY = 'timeSession';
+let timeQueue = Promise.resolve();
+
+chrome.idle.setDetectionInterval(IDLE_SECONDS);
+
+// Os eventos chegam em rajadas; processa um de cada vez.
+function queueTime(task) {
+  timeQueue = timeQueue.then(task).catch((err) => console.error('[personal-tracker] tempo', err));
+  return timeQueue;
+}
+
+async function saveTime(session, end) {
+  const { parts, entry } = closeSession(session, end);
+  let first = true;
+  for (const { day, ms } of parts) {
+    const totals = await getDayTime(day);
+    await setDayTime(day, addToDay(totals, session.site, ms, { entry: entry && first, at: end }));
+    first = false;
+  }
+  return entry;
+}
+
+// Onde a atenção está agora: domínio da aba ativa na janela em foco, ou null.
+async function currentTimeSite() {
+  const settings = await getSettings();
+  if (settings.paused || !settings.trackVisits) return null;
+  if (!(await chrome.permissions.contains({ permissions: ['tabs'] }))) return null;
+  let win;
+  try {
+    win = await chrome.windows.getLastFocused();
+  } catch {
+    return null;
+  }
+  if (!win?.focused || win.incognito || win.type !== 'normal') return null;
+  const [tab] = await chrome.tabs.query({ active: true, windowId: win.id });
+  if (!tab?.url || tab.incognito) return null;
+  const state = await chrome.idle.queryState(IDLE_SECONDS);
+  if (state === 'locked' || (state === 'idle' && !tab.audible)) return null;
+  return timeSiteFor(tab.url, settings);
+}
+
+// Fecha a sessão atual se a atenção mudou e abre a próxima.
+//   endAt: fim da sessão atual (ex.: quando a inatividade começou)
+function updateTime(endAt) {
+  return queueTime(async () => {
+    const now = Date.now();
+    const { [SESSION_KEY]: session } = await chrome.storage.session.get(SESSION_KEY);
+    const site = await currentTimeSite();
+    if (session && session.site === site) return;
+    if (session) await saveTime(session, Math.max(session.start, endAt ?? now));
+    if (site) {
+      await chrome.storage.session.set({ [SESSION_KEY]: { site, start: now, entered: false, carried: 0 } });
+      const alarm = await chrome.alarms.get(TIME_ALARM);
+      if (!alarm) chrome.alarms.create(TIME_ALARM, { periodInMinutes: 1 });
+    } else {
+      await chrome.storage.session.remove(SESSION_KEY);
+      await chrome.alarms.clear(TIME_ALARM);
+    }
+  });
+}
+
+// Grava o tempo já passado sem encerrar a sessão, e confere se ela ainda vale.
+function flushTime() {
+  return queueTime(async () => {
+    const now = Date.now();
+    const { [SESSION_KEY]: session } = await chrome.storage.session.get(SESSION_KEY);
+    if (!session) return chrome.alarms.clear(TIME_ALARM);
+    const entered = (await saveTime(session, now)) || session.entered;
+    const carried = (session.carried ?? 0) + (now - session.start);
+    await chrome.storage.session.set({ [SESSION_KEY]: { ...session, start: now, entered, carried } });
+  }).then(() => updateTime());
+}
+
+chrome.tabs.onActivated.addListener(() => updateTime());
+chrome.windows.onFocusChanged.addListener(() => updateTime());
+chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
+  if (tab.active && (change.url || 'audible' in change)) updateTime();
+});
+chrome.idle.onStateChanged.addListener((state) => {
+  // Ao ficar inativo, os segundos de espera até o aviso não contam.
+  updateTime(state === 'idle' ? Date.now() - IDLE_SECONDS * 1000 : undefined);
+});
+
 // ---------- retenção ----------
 
 async function purgeOld() {
@@ -176,6 +269,7 @@ async function purgeOld() {
   const cutoff = Date.now() - retentionDays * DAY_MS;
   const removed = await deleteOlderThan(cutoff);
   await deleteReportsBefore(dayKey(cutoff));
+  await deleteTimeBefore(dayKey(cutoff));
   if (removed) console.info(`[personal-tracker] ${removed} registro(s) antigo(s) apagado(s)`);
 }
 
@@ -217,6 +311,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (before.reminderEnabled !== after.reminderEnabled || before.reminderTime !== after.reminderTime) {
     scheduleReminder().catch(console.error);
   }
+  if (before.paused !== after.paused || before.trackVisits !== after.trackVisits ||
+      String(before.ignoredSites) !== String(after.ignoredSites)) {
+    updateTime();
+  }
 });
 
 async function ensureAlarms() {
@@ -228,14 +326,17 @@ async function ensureAlarms() {
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === RETENTION_ALARM) purgeOld().catch(console.error);
   if (alarm.name === REMINDER_ALARM) fireReminder().catch(console.error);
+  if (alarm.name === TIME_ALARM) flushTime();
 });
 
 chrome.runtime.onInstalled.addListener(() => {
   ensureAlarms();
+  updateTime();
   purgeOld().catch(console.error);
 });
 
 chrome.runtime.onStartup.addListener(() => {
   ensureAlarms();
+  updateTime();
   purgeOld().catch(console.error);
 });
